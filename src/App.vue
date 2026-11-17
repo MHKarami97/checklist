@@ -20,7 +20,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="min-h-screen flex flex-col pb-16 sm:pb-0">
+  <div class="min-h-screen flex flex-col pb-20 sm:pb-0">
     <AppHeader />
     <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-4">
       <RouterView />

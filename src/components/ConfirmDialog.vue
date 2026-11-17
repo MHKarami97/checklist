@@ -1,9 +1,17 @@
 <script setup>
-defineProps({
+import { computed } from 'vue'
+
+var props = defineProps({
   isOpen: { type: Boolean, default: false },
-  label: { type: String, default: '' }
+  label: { type: String, default: '' },
+  confirmText: { type: String, default: '' }
 })
 defineEmits(['confirm', 'cancel'])
+
+var computedConfirmText = computed(() => {
+  if (props.confirmText) return props.confirmText
+  return props.label.includes('حذف') ? 'حذف شود' : 'تایید'
+})
 </script>
 
 <template>
@@ -13,18 +21,19 @@ defineEmits(['confirm', 'cancel'])
       class="fixed inset-0 z-30 flex items-center justify-center bg-black/40 px-4"
     >
       <div class="bg-white dark:bg-slate-800 rounded-2xl p-5 w-full max-w-sm shadow-xl">
-        <p class="text-sm sm:text-base mb-4">{{ label }}</p>
+        <p class="text-sm sm:text-base mb-4 leading-relaxed">{{ label }}</p>
         <div class="flex gap-3">
           <button
             type="button"
-            class="flex-1 min-h-[44px] rounded-xl bg-red-500 text-white font-medium"
+            class="flex-1 min-h-[44px] rounded-xl font-medium transition-colors"
+            :class="label.includes('حذف') ? 'bg-red-500 hover:bg-red-600 text-white' : 'bg-brand-500 hover:bg-brand-600 text-white'"
             @click="$emit('confirm')"
           >
-            حذف شود
+            {{ computedConfirmText }}
           </button>
           <button
             type="button"
-            class="flex-1 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-600"
+            class="flex-1 min-h-[44px] rounded-xl border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
             @click="$emit('cancel')"
           >
             انصراف

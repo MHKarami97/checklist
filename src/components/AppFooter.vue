@@ -1,4 +1,6 @@
 <script setup>
+import AppIcon from './AppIcon.vue'
+
 var currentYear = new Date().getFullYear()
 </script>
 
@@ -17,8 +19,9 @@ var currentYear = new Date().getFullYear()
         rel="noopener noreferrer"
         class="inline-flex items-center gap-1.5 min-h-[44px] px-2 text-slate-500 dark:text-slate-300 hover:text-brand-500 dark:hover:text-brand-400 transition-colors"
       >
-        ساخته شده توسط
+        <span>ساخته شده توسط</span>
         <span class="font-medium underline underline-offset-4">mhkarami97.ir</span>
+        <AppIcon name="external" :size="14" class="opacity-70" />
       </a>
     </div>
   </footer>

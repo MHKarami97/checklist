@@ -1,5 +1,6 @@
 <script setup>
 import { ref } from 'vue'
+import AppIcon from './AppIcon.vue'
 
 var emit = defineEmits(['add'])
 var title = ref('')
@@ -21,9 +22,10 @@ function submit() {
     />
     <button
       type="submit"
-      class="min-w-[44px] min-h-[44px] rounded-xl bg-brand-500 text-white font-medium px-4 hover:bg-brand-600 transition-colors"
+      class="min-w-[44px] min-h-[44px] rounded-xl bg-brand-500 text-white font-medium px-4 hover:bg-brand-600 transition-colors flex items-center justify-center gap-1.5 shadow-sm"
     >
-      افزودن
+      <AppIcon name="plus" :size="16" />
+      <span>افزودن</span>
     </button>
   </form>
 </template>

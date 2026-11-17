@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { useCloudSyncStore } from '../../stores/cloudSyncStore'
 import { formatDateTimeFa } from '../../services/cloud/cloudFormat'
 import { CloudSyncError, toUserMessage } from '../../services/cloud/CloudSyncError'
+import AppIcon from '../AppIcon.vue'
 
 var store = useCloudSyncStore()
 var decision = computed(() => store.snapshot.decision)
@@ -98,11 +99,11 @@ async function handleKeepLocal() {
         <h2 class="text-base font-bold">{{ title }}</h2>
         <button
           type="button"
-          class="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+          class="rounded-lg p-1 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
           aria-label="بستن"
           @click="store.dismissDecision()"
         >
-          ✕
+          <AppIcon name="close" :size="18" />
         </button>
       </div>
 
@@ -125,7 +126,11 @@ async function handleKeepLocal() {
         </div>
         <div class="flex items-center justify-between">
           <span class="text-slate-500 dark:text-slate-400">نوع رمزنگاری فایل ابری:</span>
-          <span class="font-medium">{{ decision.remoteEncrypted ? '🔒 AES-GCM (رمزشده)' : 'ساده (بدون رمز)' }}</span>
+          <span v-if="decision.remoteEncrypted" class="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+            <AppIcon name="lock" :size="13" />
+            <span>AES-GCM (رمزشده)</span>
+          </span>
+          <span v-else class="font-medium">ساده (بدون رمز)</span>
         </div>
       </div>
 

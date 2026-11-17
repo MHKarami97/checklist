@@ -1,4 +1,6 @@
 <script setup>
+import ProgressBar from './ProgressBar.vue'
+
 defineProps({
   category: { type: Object, required: true },
   isActive: { type: Boolean, default: false }
@@ -25,8 +27,3 @@ defineEmits(['select'])
     <ProgressBar :percent="category.progressPercent" size="sm" />
   </button>
 </template>
-
-<script>
-import ProgressBar from './ProgressBar.vue'
-export default { components: { ProgressBar } }
-</script>
