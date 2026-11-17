@@ -1,7 +1,4 @@
 <script setup>
-import AppIcon from './AppIcon.vue'
-
-var currentYear = new Date().getFullYear()
 </script>
 
 <template>
