@@ -45,6 +45,7 @@ export function mergeTemplates(localTemplates, remoteTemplates) {
           var localIt = itemMap.get(it.id)
           // If checked in either, or keep latest
           localIt.isChecked = localIt.isChecked || it.isChecked
+          if (it.isDeleted && !localIt.isDeleted) localIt.deletedAt = it.deletedAt
           if (it.note && !localIt.note) localIt.note = it.note
         }
       })

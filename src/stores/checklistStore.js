@@ -6,6 +6,8 @@ import { defaultChecklistDefinitions } from '../data/defaultChecklists'
 import { applyItemStrategy } from '../services/ItemFilterStrategies'
 import { cloudSyncService } from '../services/cloud'
 
+export var ALL_CATEGORIES_ID = 'all'
+
 /**
  * Central reactive store (Observer Pattern via Pinia's reactivity system).
  * All components subscribe to this single source of truth; any mutation
@@ -30,20 +32,44 @@ export var useChecklistStore = defineStore('checklist', {
     },
 
     activeCategory(state) {
+      if (state.activeCategoryId === ALL_CATEGORIES_ID) return null
       var template = state.templates.find((tpl) => tpl.id === state.activeTemplateId)
       if (!template) return null
       return template.findCategory(state.activeCategoryId) || template.categories[0] || null
     },
 
+    isAllCategoriesView(state) {
+      return state.activeCategoryId === ALL_CATEGORIES_ID
+    },
+
+    /** Categories whose items are shown in the current view (one, or all). */
+    scopedCategories(state) {
+      if (state.activeCategoryId === ALL_CATEGORIES_ID) return this.activeTemplate?.categories ?? []
+      return this.activeCategory ? [this.activeCategory] : []
+    },
+
     visibleItems(state) {
-      var category = this.activeCategory
-      if (!category) return []
-      var items = category.items
+      var items = this.scopedCategories.flatMap((cat) => cat.activeItems)
       if (state.searchQuery.trim()) {
         var query = state.searchQuery.trim().toLowerCase()
         items = items.filter((item) => item.title.toLowerCase().includes(query))
       }
       return applyItemStrategy(items, state.filterKey, state.sortKey)
+    },
+
+    deletedItems() {
+      return this.scopedCategories.flatMap((cat) => cat.deletedItems)
+    },
+
+    /** item id -> "icon name" of its category, used to label items in the "all" view. */
+    categoryLabelByItemId() {
+      var labels = {}
+      this.scopedCategories.forEach((cat) => {
+        cat.items.forEach((item) => {
+          labels[item.id] = `${cat.icon} ${cat.name}`
+        })
+      })
+      return labels
     }
   },
 
@@ -109,13 +135,19 @@ export var useChecklistStore = defineStore('checklist', {
     },
 
     toggleItem(itemId) {
-      var category = this.activeCategory
-      if (!category) return
-      var item = category.findItem(itemId)
+      var item = this.findScopedItem(itemId)
       if (item) {
         item.toggle()
         this.schedulePersist()
       }
+    },
+
+    findScopedItem(itemId) {
+      for (var category of this.scopedCategories) {
+        var item = category.findItem(itemId)
+        if (item) return item
+      }
+      return null
     },
 
     addItem(title, note = '') {
@@ -126,9 +158,16 @@ export var useChecklistStore = defineStore('checklist', {
     },
 
     removeItem(itemId) {
-      var category = this.activeCategory
-      if (!category) return
-      category.removeItem(itemId)
+      var item = this.findScopedItem(itemId)
+      if (!item) return
+      item.markDeleted()
+      this.schedulePersist()
+    },
+
+    restoreItem(itemId) {
+      var item = this.findScopedItem(itemId)
+      if (!item) return
+      item.restore()
       this.schedulePersist()
     },
 

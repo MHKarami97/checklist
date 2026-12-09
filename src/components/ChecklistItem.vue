@@ -2,7 +2,8 @@
 import AppIcon from './AppIcon.vue'
 
 defineProps({
-  item: { type: Object, required: true }
+  item: { type: Object, required: true },
+  categoryLabel: { type: String, default: '' }
 })
 var emit = defineEmits(['toggle', 'remove'])
 </script>
@@ -37,6 +38,7 @@ var emit = defineEmits(['toggle', 'remove'])
         {{ item.title }}
       </p>
       <p v-if="item.note" class="text-xs text-slate-400 mt-0.5">{{ item.note }}</p>
+      <p v-if="categoryLabel" class="text-xs text-brand-600 dark:text-brand-400 mt-0.5">{{ categoryLabel }}</p>
     </div>
 
     <button

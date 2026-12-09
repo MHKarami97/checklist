@@ -11,7 +11,8 @@ var props = defineProps({
   items: { type: Array, required: true },
   threshold: { type: Number, default: 40 },
   rowHeight: { type: Number, default: 64 },
-  viewportHeight: { type: Number, default: 480 }
+  viewportHeight: { type: Number, default: 480 },
+  categoryLabels: { type: Object, default: () => ({}) }
 })
 var emit = defineEmits(['toggle', 'remove'])
 
@@ -46,6 +47,7 @@ function onScroll(event) {
       v-for="item in visibleItems"
       :key="item.id"
       :item="item"
+      :category-label="categoryLabels[item.id]"
       @toggle="emit('toggle', $event)"
       @remove="emit('remove', $event)"
     />

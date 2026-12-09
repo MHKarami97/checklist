@@ -1,10 +1,11 @@
 <script setup>
 import { computed } from 'vue'
 import { useRouter } from 'vue-router'
-import { useChecklistStore } from '../stores/checklistStore'
+import { useChecklistStore, ALL_CATEGORIES_ID } from '../stores/checklistStore'
 import { useConfirm } from '../composables/useConfirm'
 import AppIcon from '../components/AppIcon.vue'
 import CategoryCard from '../components/CategoryCard.vue'
+import CategoryChips from '../components/CategoryChips.vue'
 import ProgressBar from '../components/ProgressBar.vue'
 import FilterSortBar from '../components/FilterSortBar.vue'
 import AddItemForm from '../components/AddItemForm.vue'
@@ -22,9 +23,23 @@ if (store.activeTemplateId !== props.id) {
 
 var template = computed(() => store.activeTemplate)
 
-function handleRemoveItem(itemId) {
-  requestConfirm('این آیتم حذف شود؟', () => store.removeItem(itemId))
-}
+var activeTabId = computed(() =>
+  store.isAllCategoriesView ? ALL_CATEGORIES_ID : store.activeCategory?.id ?? null
+)
+
+// "All" is a synthetic tab shaped like a category so cards and chips can render it unchanged.
+var categoryTabs = computed(() => {
+  var tpl = template.value
+  var allTab = {
+    id: ALL_CATEGORIES_ID,
+    icon: '🗂️',
+    name: 'همه',
+    completedCount: tpl.completedItems,
+    totalCount: tpl.totalItems,
+    progressPercent: tpl.overallProgress
+  }
+  return [allTab, ...tpl.categories]
+})
 
 function handleResetTemplate() {
   requestConfirm('همه تیک‌ها به حالت اولیه برگردند؟', () => store.resetActiveTemplate())
@@ -90,25 +105,60 @@ function handleDeleteTemplate() {
       <ProgressBar :percent="template.overallProgress" />
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+    <div class="hidden sm:grid grid-cols-2 lg:grid-cols-3 gap-3">
       <CategoryCard
-        v-for="category in template.categories"
+        v-for="category in categoryTabs"
         :key="category.id"
         :category="category"
-        :is-active="store.activeCategoryId === category.id"
+        :is-active="activeTabId === category.id"
         @select="store.selectCategory"
       />
     </div>
 
-    <div v-if="store.activeCategory" class="space-y-4">
+    <CategoryChips
+      class="sm:hidden"
+      :categories="categoryTabs"
+      :active-id="activeTabId"
+      @select="store.selectCategory"
+    />
+
+    <div v-if="store.isAllCategoriesView || store.activeCategory" class="space-y-4">
       <FilterSortBar />
       <VirtualItemList
         :items="store.visibleItems"
+        :category-labels="store.isAllCategoriesView ? store.categoryLabelByItemId : {}"
         @toggle="store.toggleItem"
-        @remove="handleRemoveItem"
+        @remove="store.removeItem"
       />
-      <AddItemForm @add="(title) => store.addItem(title)" />
+      <AddItemForm v-if="!store.isAllCategoriesView" @add="(title) => store.addItem(title)" />
+      <p v-else class="text-xs text-slate-400 text-center">
+        برای افزودن آیتم جدید، یک دسته‌بندی را انتخاب کنید.
+      </p>
     </div>
+
+    <section v-if="store.deletedItems.length" class="space-y-2" aria-labelledby="deleted-items-heading">
+      <h2 id="deleted-items-heading" class="text-sm font-semibold text-slate-500 dark:text-slate-400 flex items-center gap-2">
+        <AppIcon name="trash" :size="16" />
+        <span>آیتم‌های حذف‌شده ({{ store.deletedItems.length }})</span>
+      </h2>
+      <ul class="space-y-2">
+        <li
+          v-for="item in store.deletedItems"
+          :key="item.id"
+          class="flex items-center gap-3 rounded-xl px-3 py-2.5 border border-dashed border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800/50"
+        >
+          <span class="flex-1 min-w-0 text-sm text-slate-400 line-through break-words">{{ item.title }}</span>
+          <button
+            type="button"
+            class="min-h-[40px] px-3 rounded-lg border border-brand-300 text-brand-600 dark:text-brand-400 text-xs sm:text-sm font-medium hover:bg-brand-50 dark:hover:bg-brand-700/20 transition-colors flex items-center gap-1.5 shrink-0"
+            @click="store.restoreItem(item.id)"
+          >
+            <AppIcon name="undo" :size="15" />
+            <span>بازگردانی</span>
+          </button>
+        </li>
+      </ul>
+    </section>
   </section>
 
   <ConfirmDialog

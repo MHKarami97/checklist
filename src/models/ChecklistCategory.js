@@ -12,12 +12,20 @@ export class ChecklistCategory {
     this.items = items.map((item) => (item instanceof ChecklistItem ? item : new ChecklistItem(item)))
   }
 
+  get activeItems() {
+    return this.items.filter((item) => !item.isDeleted)
+  }
+
+  get deletedItems() {
+    return this.items.filter((item) => item.isDeleted)
+  }
+
   get totalCount() {
-    return this.items.length
+    return this.activeItems.length
   }
 
   get completedCount() {
-    return this.items.filter((item) => item.isChecked).length
+    return this.activeItems.filter((item) => item.isChecked).length
   }
 
   get progressPercent() {
@@ -27,10 +35,6 @@ export class ChecklistCategory {
 
   addItem(item) {
     this.items.push(item instanceof ChecklistItem ? item : new ChecklistItem(item))
-  }
-
-  removeItem(itemId) {
-    this.items = this.items.filter((item) => item.id !== itemId)
   }
 
   findItem(itemId) {
